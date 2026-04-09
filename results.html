@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Programs & Rebates — Home Energy Guide</title>
+<link rel="stylesheet" href="css/styles.css"/>
+<style>
+  .results-page-header {
+    background: linear-gradient(135deg, var(--green-900), var(--green-700));
+    color: white; padding: 36px 24px 28px;
+  }
+  .results-page-header h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+  .results-page-header p { opacity: 0.85; font-size: 0.9rem; }
+  .active-filters { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .active-filter {
+    background: rgba(255,255,255,0.15); color:white;
+    padding: 4px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  .active-filter button {
+    background:none; border:none; color:rgba(255,255,255,0.7); cursor:pointer;
+    font-size:1rem; padding:0; line-height:1;
+  }
+  .active-filter button:hover { color:white; }
+  .section-heading {
+    font-size: 1.1rem; font-weight: 800; color: var(--green-900);
+    margin-bottom: 16px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--green-100);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .upgrade-group { margin-bottom: 40px; }
+  .cost-breakdown {
+    background: var(--gray-100); border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 14px; font-size: 0.85rem;
+  }
+  .cost-breakdown-row {
+    display: flex; justify-content: space-between; padding: 3px 0;
+  }
+  .cost-breakdown-row.net { font-weight: 700; color: var(--green-800); border-top: 1px solid var(--gray-300); margin-top: 6px; padding-top: 6px; }
+  .payback-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #EDE9FE; color: #5B21B6;
+    padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+  }
+  .co2-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--green-100); color: var(--green-900);
+    padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+  }
+  .savings-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--yellow-100); color: #78350F;
+    padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+  }
+  .combined-score {
+    text-align: right; min-width: 80px;
+  }
+  .combined-score-num {
+    font-size: 1.5rem; font-weight: 800; color: var(--green-800);
+  }
+  .combined-score-label { font-size: 0.7rem; color: var(--gray-500); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><span>🌿</span> Home Energy Guide</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="results.html" class="active">All Programs</a>
+    <a href="upgrade.html">Upgrades</a>
+    <a href="state.html">By State</a>
+  </div>
+</nav>
+
+<div class="results-page-header">
+  <div class="container">
+    <h1 id="pageTitle">Energy Efficiency Programs & Rebates</h1>
+    <p id="pageSubtitle">Showing all programs across all states, sorted by your priority</p>
+    <div class="active-filters" id="activeFilters"></div>
+  </div>
+</div>
+
+<div class="results-layout">
+  <!-- FILTERS PANEL -->
+  <aside class="filters-panel">
+    <h3>🔧 Filters</h3>
+
+    <div class="filter-group">
+      <label>I am a:</label>
+      <div class="toggle-group" style="width:100%;">
+        <input type="radio" name="rt" id="rt-owner" value="homeowner" checked>
+        <label for="rt-owner" style="flex:1; justify-content:center;">🏡 Owner</label>
+        <input type="radio" name="rt" id="rt-renter" value="renter">
+        <label for="rt-renter" style="flex:1; justify-content:center;">🏢 Renter</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label for="f-state">State</label>
+      <select id="f-state">
+        <option value="">All States</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Upgrade Types</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" value="insulation" checked> 🏠 Insulation & Air Sealing</label>
+        <label><input type="checkbox" value="heatpump" checked> ❄️ Heat Pumps & HVAC</label>
+        <label><input type="checkbox" value="solar" checked> ☀️ Solar & Battery</label>
+        <label><input type="checkbox" value="appliances" checked> 🍳 Appliances & Water Heating</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label>Program Types</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" value="utility-rebate" checked> Utility Rebate</label>
+        <label><input type="checkbox" value="state-rebate" checked> State Rebate</label>
+        <label><input type="checkbox" value="state-grant" checked> Grant (Free)</label>
+        <label><input type="checkbox" value="state-tax-credit" checked> State Tax Credit</label>
+        <label><input type="checkbox" value="state-loan" checked> Low-Interest Loan</label>
+        <label><input type="checkbox" value="grant" checked> Federal Grant</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label>Priority: What matters most?</label>
+      <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--gray-500);">
+        <span>💰 Affordable</span>
+        <span>🌱 Impact</span>
+      </div>
+      <input type="range" min="0" max="100" value="50" class="priority-slider" id="f-priority">
+      <div style="font-size:0.8rem; color:var(--gray-700); text-align:center; margin-top:4px;" id="f-priority-label">⚖️ Balanced</div>
+    </div>
+
+    <button onclick="applyFilters()" style="width:100%; padding:12px; background:var(--green-800); color:white; border:none; border-radius:8px; font-size:0.95rem; font-weight:700; cursor:pointer; font-family:var(--font);">
+      Apply Filters
+    </button>
+  </aside>
+
+  <!-- MAIN RESULTS -->
+  <main>
+    <!-- RENTER BANNER (shown when renter selected) -->
+    <div class="renter-banner" id="renterBanner" style="display:none;">
+      <h3>🏢 Showing renter-eligible programs</h3>
+      <p>These programs are explicitly available to renters — including HEEHRA rebates (up to $14,000), WAP (free weatherization), portable appliance rebates, and community solar subscriptions.</p>
+    </div>
+
+    <!-- FEDERAL PROGRAMS -->
+    <div id="federalSection" class="federal-section mb-6">
+      <h3>🏛️ Federal Programs (Available in All States)</h3>
+      <div id="federalCards" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
+      </div>
+    </div>
+
+    <!-- UPGRADE SECTIONS -->
+    <div id="resultsContainer"></div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="icon">🔍</div>
+      <h3>No programs found</h3>
+      <p>Try adjusting your filters or selecting a different state.</p>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>🌿 Home Energy Guide</h4>
+        <p>Always verify current program details with official state agency and utility websites before applying.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Key Resources</h4>
+        <a href="https://dsireusa.org" target="_blank">DSIRE Database</a>
+        <a href="https://homes.rewiringamerica.org" target="_blank">HOMES Rebate Tracker</a>
+        <a href="https://www.energystar.gov/about/federal-tax-credits" target="_blank">ENERGY STAR Tax Credits</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>⚠️ Program availability and amounts change frequently. Verify with official sources.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+let currentState = params.get('state') || '';
+let currentUpgrade = params.get('upgrade') || '';
+let currentUserType = params.get('userType') || 'homeowner';
+let currentPriority = parseInt(params.get('priority') || '50');
+
+// Init filters from URL
+document.getElementById('f-state').innerHTML = '<option value="">All States</option>';
+getAllStates().forEach(s => {
+  const o = document.createElement('option');
+  o.value = s.abbr; o.textContent = s.name;
+  if (s.abbr === currentState) o.selected = true;
+  document.getElementById('f-state').appendChild(o);
+});
+document.getElementById('f-priority').value = currentPriority;
+if (currentUserType === 'renter') {
+  document.getElementById('rt-renter').checked = true;
+  document.getElementById('renterBanner').style.display = 'block';
+}
+if (currentUpgrade) {
+  document.querySelectorAll('.checkbox-group input[type=checkbox]').forEach(cb => {
+    cb.checked = cb.value === currentUpgrade;
+  });
+}
+updatePriorityLabel();
+
+function updatePriorityLabel() {
+  const val = parseInt(document.getElementById('f-priority').value);
+  const lbl = document.getElementById('f-priority-label');
+  if (val < 30) lbl.textContent = '💰 Most Affordable';
+  else if (val > 70) lbl.textContent = '🌱 Greatest Impact';
+  else lbl.textContent = '⚖️ Balanced';
+}
+document.getElementById('f-priority').addEventListener('input', updatePriorityLabel);
+
+document.querySelectorAll('input[name=rt]').forEach(el => {
+  el.addEventListener('change', () => {
+    if (el.value === 'renter' && el.checked) {
+      document.getElementById('renterBanner').style.display = 'block';
+    } else if (el.value === 'homeowner') {
+      document.getElementById('renterBanner').style.display = 'none';
+    }
+  });
+});
+if (currentUserType === 'renter') {
+  document.getElementById('rt-renter').checked = true;
+}
+
+function applyFilters() {
+  currentState = document.getElementById('f-state').value;
+  currentUserType = document.querySelector('input[name=rt]:checked').value;
+  currentPriority = parseInt(document.getElementById('f-priority').value);
+  renderResults();
+}
+
+// Render federal programs
+function renderFederal() {
+  const isRenter = currentUserType === 'renter';
+  const checkedUpgrades = [...document.querySelectorAll('.checkbox-group input[type=checkbox]:checked')].map(c => c.value);
+  const container = document.getElementById('federalCards');
+  container.innerHTML = '';
+
+  const federalPrograms = [];
+  checkedUpgrades.forEach(upType => {
+    const up = UPGRADES[upType];
+    if (up) {
+      up.federalIncentives.forEach(fi => {
+        if (isRenter && !fi.renterEligible && upType !== 'appliances') return;
+        federalPrograms.push({ ...fi, upgradeType: upType, upgradeName: up.name, upgradeIcon: up.icon });
+      });
+    }
+  });
+
+  if (federalPrograms.length === 0) {
+    container.innerHTML = '<p style="color:var(--gray-500); font-size:0.9rem;">No federal programs match current filters.</p>';
+    return;
+  }
+
+  federalPrograms.forEach(fi => {
+    const amt = fi.maxAmount ? `Up to $${fi.maxAmount.toLocaleString()}` : `${fi.pct}% of cost`;
+    const renterBadge = fi.renterEligible ? '<span class="renter-badge">🏢 Renter OK</span>' : '';
+    const expiryNote = fi.expiresYear ? `<div class="notice" style="margin-top:10px; padding:8px 12px;">⚠️ Verify status — scheduled to expire ${fi.expiresYear}</div>` : '';
+    const div = document.createElement('div');
+    div.style.cssText = 'background:white; border-radius:10px; padding:18px; border:2px solid #BFDBFE;';
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+        <span style="font-size:0.75rem; font-weight:600; background:#DBEAFE; color:#1D6FA4; padding:3px 10px; border-radius:12px;">${fi.upgradeIcon} ${fi.upgradeName}</span>
+        ${renterBadge}
+      </div>
+      <div style="font-weight:700; color:var(--green-900); margin-bottom:4px;">${fi.name}</div>
+      <div style="font-size:1.3rem; font-weight:800; color:var(--green-800); margin-bottom:8px;">${amt}</div>
+      <div style="font-size:0.82rem; color:var(--gray-500); margin-bottom:10px;">${fi.details}</div>
+      ${expiryNote}
+      <a href="${fi.url}" target="_blank" class="pc-link" style="font-size:0.8rem; padding:6px 14px;">View on IRS/DOE →</a>`;
+    container.appendChild(div);
+  });
+}
+
+// Render state programs
+function renderResults() {
+  const isRenter = currentUserType === 'renter';
+  const checkedUpgrades = [...document.querySelectorAll('.checkbox-group input[type=checkbox]:checked')].map(c => c.value);
+  const checkedTypes = [...document.querySelectorAll('.checkbox-group input[type=checkbox]:checked')];
+  // Re-read program type checkboxes
+  const allCbs = document.querySelectorAll('.checkbox-group input[type=checkbox]');
+  const upgradeChecked = [...allCbs].slice(0,4).filter(c=>c.checked).map(c=>c.value);
+  const typeChecked = [...allCbs].slice(4).filter(c=>c.checked).map(c=>c.value);
+
+  renderFederal();
+
+  const container = document.getElementById('resultsContainer');
+  container.innerHTML = '';
+
+  // Determine which states to show
+  const statesToShow = currentState ? [currentState] : Object.keys(STATES);
+
+  let totalCount = 0;
+  const priority = currentPriority / 100;
+
+  // Sort upgrades by composite score
+  const sortedUpgrades = upgradeChecked
+    .map(uid => UPGRADES[uid])
+    .filter(Boolean)
+    .sort((a, b) => getCompositeScore(b, priority) - getCompositeScore(a, priority));
+
+  sortedUpgrades.forEach(upgrade => {
+    const programs = [];
+
+    statesToShow.forEach(abbr => {
+      const state = STATES[abbr];
+      if (!state) return;
+      state.programs.forEach(p => {
+        if (!p.upgradeTypes.includes(upgrade.id)) return;
+        if (!typeChecked.includes(p.type)) return;
+        if (isRenter && !p.renterEligible) return;
+        programs.push({ ...p, stateName: state.name, stateAbbr: abbr });
+      });
+    });
+
+    if (programs.length === 0) return;
+    totalCount += programs.length;
+
+    // Sort programs by max amount desc
+    programs.sort((a, b) => (b.maxAmount || 0) - (a.maxAmount || 0));
+
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'upgrade-group';
+
+    // Upgrade summary header
+    const compositeScore = getCompositeScore(upgrade, priority).toFixed(1);
+    const paybackDesc = getPaybackDescription(upgrade.paybackYearsLow, upgrade.paybackYearsHigh);
+    groupDiv.innerHTML = `
+      <div style="background:white; border-radius:12px; padding:20px 24px; margin-bottom:16px; box-shadow:var(--shadow); border-left:5px solid var(--green-700);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.2rem; font-weight:800; color:var(--green-900); margin-bottom:6px;">${upgrade.icon} ${upgrade.name}</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="payback-tag">⏱ ${upgrade.paybackYearsLow}–${upgrade.paybackYearsHigh} yr payback — ${paybackDesc}</span>
+              <span class="savings-tag">💰 Save $${upgrade.annualSavingsLow.toLocaleString()}–$${upgrade.annualSavingsHigh.toLocaleString()}/yr</span>
+              <span class="co2-tag">🌱 ~${upgrade.co2ReductionLbsPerYear.toLocaleString()} lbs CO₂/yr reduction</span>
+            </div>
+          </div>
+          <div class="combined-score">
+            <div class="combined-score-num">${compositeScore}</div>
+            <div class="combined-score-label">Priority Score</div>
+          </div>
+        </div>
+        <div class="cost-breakdown" style="margin-top:14px; margin-bottom:0;">
+          <div class="cost-breakdown-row"><span>Typical cost (before incentives):</span><span><strong>$${upgrade.avgCostLow.toLocaleString()}–$${upgrade.avgCostHigh.toLocaleString()}</strong></span></div>
+          <div class="cost-breakdown-row"><span>Federal incentives available:</span><span style="color:var(--green-700);">-${upgrade.federalIncentives.map(f => f.maxAmount ? '$'+f.maxAmount.toLocaleString() : f.pct+'%').join(' / ')}</span></div>
+          <div class="cost-breakdown-row net"><span>Estimated net cost after incentives:</span><span>$${upgrade.avgCostAfterIncentivesLow.toLocaleString()}–$${upgrade.avgCostAfterIncentivesHigh.toLocaleString()}</span></div>
+        </div>
+        ${isRenter && upgrade.renterEligible !== 'yes' && upgrade.renterEligible !== 'community-solar' ?
+          `<div class="notice" style="margin-top:12px; margin-bottom:0;">ℹ️ <span>${upgrade.renterNote}</span></div>` : ''}
+        ${isRenter && (upgrade.renterEligible === 'yes' || upgrade.renterEligible === 'community-solar') ?
+          `<div class="notice green" style="margin-top:12px; margin-bottom:0;">✅ <span>${upgrade.renterNote}</span></div>` : ''}
+      </div>
+      <a href="upgrade.html?type=${upgrade.id}" style="display:inline-flex; align-items:center; gap:6px; color:var(--green-700); font-size:0.85rem; font-weight:600; margin-bottom:16px;">
+        → Full details, ROI calculator & state-by-state comparison
+      </a>
+    `;
+
+    const grid = document.createElement('div');
+    grid.className = 'results-grid';
+
+    programs.forEach(p => {
+      const typeLabel = PROGRAM_TYPE_LABELS[p.type] || p.type;
+      let badgeClass = 'badge-state';
+      if (p.type === 'utility-rebate') badgeClass = 'badge-utility';
+      if (p.type === 'grant') badgeClass = 'badge-grant';
+      if (p.type === 'state-loan') badgeClass = 'badge-loan';
+      const renterBadge = p.renterEligible ? '<span class="renter-badge">🏢 Renter Eligible</span>' : '';
+      const amt = p.maxAmount ? `Up to $${p.maxAmount.toLocaleString()}` : 'Contact program';
+
+      const card = document.createElement('div');
+      card.className = `program-card${p.renterEligible ? ' renter-eligible' : ''}`;
+      card.innerHTML = `
+        <div class="pc-header">
+          <span class="pc-type-badge ${badgeClass}">${typeLabel}</span>
+          ${renterBadge}
+        </div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-state">📍 ${p.stateName}</div>
+        <div class="pc-amount">${amt}</div>
+        <div class="pc-meta">
+          ${p.upgradeTypes.map(t => `<span class="pc-tag">${UPGRADE_TYPE_LABELS[t] || t}</span>`).join('')}
+        </div>
+        <a href="${p.url}" target="_blank" class="pc-link">Apply / Learn More →</a>`;
+      grid.appendChild(card);
+    });
+
+    groupDiv.appendChild(grid);
+    container.appendChild(groupDiv);
+  });
+
+  const title = currentState ? `Programs in ${STATES[currentState]?.name || currentState}` : 'All Energy Efficiency Programs';
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSubtitle').textContent = `Showing ${totalCount} state & utility programs${isRenter ? ' for renters' : ''}`;
+
+  document.getElementById('emptyState').style.display = totalCount === 0 ? 'block' : 'none';
+
+  // Update active filters display
+  const af = document.getElementById('activeFilters');
+  af.innerHTML = '';
+  if (currentState && STATES[currentState]) {
+    af.innerHTML += `<span class="active-filter">📍 ${STATES[currentState].name}</span>`;
+  }
+  af.innerHTML += `<span class="active-filter">${currentUserType === 'renter' ? '🏢 Renter' : '🏡 Homeowner'}</span>`;
+  af.innerHTML += `<span class="active-filter">${currentPriority < 30 ? '💰 Affordability Focus' : currentPriority > 70 ? '🌱 Impact Focus' : '⚖️ Balanced'}</span>`;
+}
+
+renderResults();
+</script>
+</body>
+</html>

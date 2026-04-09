@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>State Energy Programs — Home Energy Guide</title>
+<link rel="stylesheet" href="css/styles.css"/>
+<style>
+  .all-states-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .state-card {
+    background: white; border-radius: 10px; padding: 16px;
+    box-shadow: var(--shadow); text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 8px; transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .state-card:hover {
+    border-color: var(--green-500); box-shadow: var(--shadow-md);
+    transform: translateY(-1px); text-decoration: none; color: inherit;
+  }
+  .state-card-name { font-weight: 700; font-size: 0.95rem; color: var(--green-900); }
+  .state-card-region { font-size: 0.78rem; color: var(--gray-500); }
+  .state-card-strength { font-size: 0.78rem; display: flex; align-items: center; gap: 6px; }
+  .state-card-count { font-size: 0.78rem; color: var(--gray-600); }
+  .strength-bar {
+    flex: 1; height: 6px; background: var(--gray-100);
+    border-radius: 3px; overflow: hidden;
+  }
+  .strength-bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(to right, var(--yellow-400), var(--green-700));
+  }
+
+  /* Single state view */
+  .program-detail-card {
+    background: white; border-radius: 12px; padding: 22px;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+    border-left: 4px solid transparent;
+  }
+  .program-detail-card.utility { border-left-color: #7C3AED; }
+  .program-detail-card.state-prog { border-left-color: var(--green-700); }
+  .program-detail-card.grant-prog { border-left-color: var(--orange-500); }
+  .program-detail-card.renter { border-left-color: var(--blue-600); }
+  .pdc-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .pdc-name { font-size: 1rem; font-weight: 700; color: var(--green-900); }
+  .pdc-amount { font-size: 1.1rem; font-weight: 800; color: var(--green-800); }
+  .pdc-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .upgrade-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .upgrade-pill {
+    background: var(--green-50); color: var(--green-800);
+    padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><span>🌿</span> Home Energy Guide</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="results.html">All Programs</a>
+    <a href="upgrade.html">Upgrades</a>
+    <a href="state.html" class="active">By State</a>
+  </div>
+</nav>
+
+<!-- Single State View (shown when ?state=XX) -->
+<div id="singleStateView">
+  <div class="state-hero" id="stateHero">
+    <div class="state-hero-inner">
+      <a href="state.html" class="back-link" style="color:rgba(255,255,255,0.8); margin-bottom:16px; display:inline-flex; align-items:center; gap:6px;">← All States</a>
+      <div class="state-name" id="stateName">—</div>
+      <div class="state-meta" id="stateMeta"></div>
+      <div class="state-strength-bar">
+        <div class="strength-label" id="strengthLabel">Program Strength</div>
+        <div class="strength-track">
+          <div class="strength-fill" id="strengthFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-content">
+    <div class="notice blue" id="stateNote" style="display:none;">
+      ℹ️ <span id="stateNoteText"></span>
+    </div>
+
+    <!-- User type toggle -->
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap;">
+      <span style="font-weight:600; font-size:0.9rem;">Show programs for:</span>
+      <div class="toggle-group">
+        <input type="radio" name="st" id="st-owner" value="homeowner" checked>
+        <label for="st-owner">🏡 Homeowners</label>
+        <input type="radio" name="st" id="st-renter" value="renter">
+        <label for="st-renter">🏢 Renters</label>
+      </div>
+    </div>
+
+    <div id="renterBannerState" style="display:none;" class="renter-banner mb-6">
+      <h3 id="renterBannerTitle">Renter programs in this state</h3>
+      <p id="renterBannerText"></p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('all')">All Programs</button>
+      <button class="tab-btn" onclick="showTab('insulation')">🏠 Insulation</button>
+      <button class="tab-btn" onclick="showTab('heatpump')">❄️ Heat Pumps</button>
+      <button class="tab-btn" onclick="showTab('solar')">☀️ Solar</button>
+      <button class="tab-btn" onclick="showTab('appliances')">🍳 Appliances</button>
+    </div>
+
+    <div id="programsContainer"></div>
+
+    <!-- Federal Programs -->
+    <hr class="divider">
+    <h3 style="font-size:1rem; font-weight:800; color:var(--blue-600); margin-bottom:16px;">🏛️ Federal Programs (Also Available)</h3>
+    <div id="federalStatePrograms" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;"></div>
+
+    <div class="notice" style="margin-top:28px;">
+      ⚠️ <span>Program details, amounts, and eligibility change frequently. Always verify current information with the official program website or your state energy office before applying.</span>
+    </div>
+  </div>
+</div>
+
+<!-- All States Directory (shown when no ?state) -->
+<div id="allStatesView" style="display:none;">
+  <div style="background: linear-gradient(135deg, var(--green-900), var(--green-700)); color:white; padding:48px 24px 40px;">
+    <div class="container">
+      <h1 style="font-size:2rem; font-weight:800; margin-bottom:8px;">Energy Programs by State</h1>
+      <p style="opacity:0.85;">Select your state to see all available rebates, tax credits, and incentives — for both homeowners and renters.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 class="section-title" style="margin-bottom:4px;">All 50 States + DC</h2>
+        <p class="section-sub" style="margin-bottom:0;">Color indicates program strength: <span style="color:var(--green-800); font-weight:600;">●</span> Strong &nbsp; <span style="color:#F59E0B; font-weight:600;">●</span> Moderate &nbsp; <span style="color:#EF4444; font-weight:600;">●</span> Limited</p>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <select id="regionFilter" style="padding:8px 14px; border:2px solid var(--gray-300); border-radius:8px; font-size:0.9rem; background:white; font-family:var(--font);">
+          <option value="">All Regions</option>
+        </select>
+        <input type="text" id="stateSearch" placeholder="Search states..." style="padding:8px 14px; border:2px solid var(--gray-300); border-radius:8px; font-size:0.9rem; width:180px;">
+      </div>
+    </div>
+    <div class="all-states-grid" id="allStatesGrid"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>🌿 Home Energy Guide</h4>
+        <p>Data sourced from state energy offices, DSIRE, DOE, and utility program websites.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <a href="index.html">Home</a>
+        <a href="results.html">All Programs</a>
+        <a href="upgrade.html">Upgrade Types</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>⚠️ Always verify with official sources before applying.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const stateParam = params.get('state');
+let activeTab = 'all';
+let activeUserType = 'homeowner';
+
+if (stateParam && STATES[stateParam]) {
+  // Single state view
+  document.getElementById('singleStateView').style.display = 'block';
+  document.getElementById('allStatesView').style.display = 'none';
+  renderSingleState(stateParam);
+} else {
+  // All states directory
+  document.getElementById('singleStateView').style.display = 'none';
+  document.getElementById('allStatesView').style.display = 'block';
+  renderAllStates();
+}
+
+function renderSingleState(abbr) {
+  const state = STATES[abbr];
+  document.title = `${state.name} Energy Programs — Home Energy Guide`;
+  document.getElementById('stateName').textContent = state.name;
+
+  const strength = state.programStrength;
+  document.getElementById('strengthFill').style.width = (strength * 10) + '%';
+  document.getElementById('strengthLabel').textContent =
+    `Program Strength: ${strength}/10 — ${strength >= 8 ? 'Excellent' : strength >= 6 ? 'Good' : strength >= 4 ? 'Moderate' : 'Limited'}`;
+
+  document.getElementById('stateMeta').innerHTML = `
+    <span>📍 ${state.region}</span>
+    <span>📋 ${state.programs.length} programs listed</span>
+    <a href="${state.stateAgencyUrl}" target="_blank" style="color:rgba(255,255,255,0.8); font-size:0.88rem;">🔗 ${state.stateAgencyName} →</a>
+  `;
+
+  if (state.notes) {
+    document.getElementById('stateNoteText').textContent = state.notes;
+    document.getElementById('stateNote').style.display = 'flex';
+  }
+
+  document.querySelectorAll('input[name=st]').forEach(el => {
+    el.addEventListener('change', () => {
+      activeUserType = el.value;
+      const rb = document.getElementById('renterBannerState');
+      if (el.value === 'renter') {
+        rb.style.display = 'block';
+        document.getElementById('renterBannerText').textContent = state.rentersNote;
+      } else {
+        rb.style.display = 'none';
+      }
+      renderPrograms(abbr);
+    });
+  });
+
+  renderPrograms(abbr);
+  renderFederalForState();
+}
+
+function showTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    const tabs = ['all','insulation','heatpump','solar','appliances'];
+    btn.classList.toggle('active', tabs[i] === tab);
+  });
+  const abbr = params.get('state');
+  if (abbr) renderPrograms(abbr);
+}
+
+function renderPrograms(abbr) {
+  const state = STATES[abbr];
+  const isRenter = activeUserType === 'renter';
+  const container = document.getElementById('programsContainer');
+  container.innerHTML = '';
+
+  let programs = state.programs.filter(p => {
+    if (activeTab !== 'all' && !p.upgradeTypes.includes(activeTab)) return false;
+    if (isRenter && !p.renterEligible) return false;
+    return true;
+  });
+
+  if (programs.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="icon">${isRenter ? '🏢' : '🏠'}</div>
+      <h3>No programs found</h3>
+      <p>${isRenter ? 'Try switching to Homeowners view, or check federal programs below.' : 'No state programs match this filter.'}</p>
+    </div>`;
+    return;
+  }
+
+  programs.forEach(p => {
+    const typeLabel = PROGRAM_TYPE_LABELS[p.type] || p.type;
+    let borderClass = p.type.includes('utility') ? 'utility' : p.type.includes('grant') ? 'grant-prog' : p.renterEligible ? 'renter' : 'state-prog';
+    let badgeClass = 'badge-state';
+    if (p.type === 'utility-rebate') badgeClass = 'badge-utility';
+    if (p.type === 'grant') badgeClass = 'badge-grant';
+    if (p.type === 'state-loan') badgeClass = 'badge-loan';
+
+    const amt = p.maxAmount ? `Up to $${p.maxAmount.toLocaleString()}` : 'Contact program';
+    const renterBadge = p.renterEligible ? '<span class="renter-badge">🏢 Renter Eligible</span>' : '';
+
+    const div = document.createElement('div');
+    div.className = `program-detail-card ${borderClass}`;
+    div.innerHTML = `
+      <div class="pdc-header">
+        <div>
+          <div class="pdc-name">${p.name}</div>
+          <div class="pdc-badges">
+            <span class="pc-type-badge ${badgeClass}">${typeLabel}</span>
+            ${renterBadge}
+          </div>
+        </div>
+        <div class="pdc-amount">${amt}</div>
+      </div>
+      <div class="upgrade-pills">
+        ${p.upgradeTypes.map(t => `<span class="upgrade-pill">${UPGRADE_TYPE_LABELS[t] || t}</span>`).join('')}
+      </div>
+      <div style="margin-top:12px;">
+        <a href="${p.url}" target="_blank" class="pc-link">Apply / Learn More →</a>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function renderFederalForState() {
+  const container = document.getElementById('federalStatePrograms');
+  container.innerHTML = '';
+  Object.values(UPGRADES).forEach(up => {
+    up.federalIncentives.forEach(fi => {
+      const amt = fi.maxAmount ? `Up to $${fi.maxAmount.toLocaleString()}` : `${fi.pct}% of cost`;
+      const renterBadge = fi.renterEligible ? '<span class="renter-badge">🏢 Renter OK</span>' : '';
+      const div = document.createElement('div');
+      div.style.cssText = 'background:white; border-radius:10px; padding:16px; border:2px solid #BFDBFE; box-shadow:var(--shadow);';
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:0.75rem; font-weight:600; background:#DBEAFE; color:#1D6FA4; padding:3px 8px; border-radius:10px;">${up.icon} ${up.name}</span>
+          ${renterBadge}
+        </div>
+        <div style="font-weight:700; font-size:0.9rem; color:var(--green-900); margin-bottom:4px;">${fi.name}</div>
+        <div style="font-size:1.1rem; font-weight:800; color:var(--green-800); margin-bottom:6px;">${amt}</div>
+        <a href="${fi.url}" target="_blank" style="font-size:0.8rem; color:var(--green-700); font-weight:600;">View details →</a>`;
+      container.appendChild(div);
+    });
+  });
+}
+
+function renderAllStates() {
+  // Populate region filter
+  const rf = document.getElementById('regionFilter');
+  [...new Set(Object.values(STATES).map(s => s.region))].sort().forEach(r => {
+    const o = document.createElement('option');
+    o.value = r; o.textContent = r;
+    rf.appendChild(o);
+  });
+
+  function render(filter = '', region = '') {
+    const grid = document.getElementById('allStatesGrid');
+    grid.innerHTML = '';
+    const states = getAllStates().filter(s =>
+      s.name.toLowerCase().includes(filter.toLowerCase()) &&
+      (!region || s.region === region)
+    );
+    states.forEach(s => {
+      const strength = s.programStrength;
+      let dotColor = strength <= 4 ? '#EF4444' : strength <= 6 ? '#F59E0B' : '#22C55E';
+      const card = document.createElement('a');
+      card.href = `state.html?state=${s.abbr}`;
+      card.className = 'state-card';
+      card.innerHTML = `
+        <div class="state-card-name">
+          <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${dotColor}; margin-right:6px;"></span>
+          ${s.name}
+        </div>
+        <div class="state-card-region">${s.region}</div>
+        <div class="state-card-strength">
+          <div class="strength-bar"><div class="strength-bar-fill" style="width:${strength*10}%"></div></div>
+          <span style="font-size:0.75rem; color:var(--gray-600); white-space:nowrap;">${strength}/10</span>
+        </div>
+        <div class="state-card-count">📋 ${s.programs.length} programs</div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  render();
+  document.getElementById('stateSearch').addEventListener('input', e => render(e.target.value, document.getElementById('regionFilter').value));
+  document.getElementById('regionFilter').addEventListener('change', e => render(document.getElementById('stateSearch').value, e.target.value));
+}
+</script>
+</body>
+</html>

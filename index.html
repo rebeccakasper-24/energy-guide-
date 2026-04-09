@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Home Energy Guide — Find Upgrades, Rebates & Incentives</title>
+<link rel="stylesheet" href="css/styles.css"/>
+<style>
+  .upgrade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .stat-band {
+    background: var(--green-900);
+    padding: 36px 24px;
+    color: white;
+  }
+  .stat-band-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px; text-align: center;
+  }
+  .stat-band-item h3 { font-size: 2rem; font-weight: 800; color: var(--yellow-400); }
+  .stat-band-item p { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
+  .priority-display {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--green-800);
+    text-align: center;
+    margin-top: 8px;
+    padding: 6px 14px;
+    background: var(--green-50);
+    border-radius: 20px;
+    display: inline-block;
+  }
+  .search-label { font-size: 0.85rem; font-weight: 600; color: var(--gray-700); margin-bottom: 8px; display: block; }
+  .renter-note-tip {
+    background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px;
+    padding: 10px 14px; font-size: 0.82rem; color: #1E3A5F;
+    margin-top: 12px; display: flex; gap: 8px; align-items: flex-start;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><span>🌿</span> Home Energy Guide</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="results.html">All Programs</a>
+    <a href="upgrade.html">Upgrades</a>
+    <a href="state.html">By State</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Find the <span>energy upgrades</span> that make sense for you</h1>
+    <p>Compare rebates, tax credits, and incentives across all 50 states — for both homeowners and renters. Sorted by what matters most to you: saving money or cutting carbon.</p>
+
+    <!-- SEARCH FORM -->
+    <div class="search-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div class="search-label">I am a:</div>
+          <div class="toggle-group">
+            <input type="radio" name="userType" id="homeowner" value="homeowner" checked>
+            <label for="homeowner">🏡 Homeowner</label>
+            <input type="radio" name="userType" id="renter" value="renter">
+            <label for="renter">🏢 Renter</label>
+          </div>
+        </div>
+        <div id="renter-note" style="display:none;" class="renter-note-tip">
+          💡 <span>We'll highlight programs explicitly available to renters — including HEEHRA rebates, WAP, and portable appliance incentives.</span>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <div style="flex:1; min-width:160px;">
+          <label class="search-label" for="stateSelect">Your state</label>
+          <select id="stateSelect">
+            <option value="">— Select your state —</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:160px;">
+          <label class="search-label" for="upgradeSelect">Upgrade type</label>
+          <select id="upgradeSelect">
+            <option value="">All upgrade types</option>
+            <option value="insulation">🏠 Insulation & Air Sealing</option>
+            <option value="heatpump">❄️ Heat Pumps & HVAC</option>
+            <option value="solar">☀️ Solar & Battery Storage</option>
+            <option value="appliances">🍳 Appliances & Water Heating</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PRIORITY SLIDER -->
+      <div class="priority-wrap">
+        <div class="search-label">What matters most to you?</div>
+        <div class="priority-label-row">
+          <span>💰 <strong>Most Affordable</strong></span>
+          <span><strong>Greatest Impact</strong> 🌱</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" class="priority-slider" id="prioritySlider">
+        <div style="text-align:center; margin-top:8px;">
+          <span class="priority-display" id="priorityDisplay">⚖️ Balanced: Affordability + Impact</span>
+        </div>
+      </div>
+
+      <button class="search-btn" onclick="doSearch()">🔍 Find Programs & Rebates</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div class="stat-band">
+  <div class="stat-band-inner">
+    <div class="stat-band-item">
+      <h3>$16,000+</h3>
+      <p>Maximum rebates available in some states</p>
+    </div>
+    <div class="stat-band-item">
+      <h3>30%</h3>
+      <p>Federal tax credit for solar installations</p>
+    </div>
+    <div class="stat-band-item">
+      <h3>50 States</h3>
+      <p>Covered with state-specific program data</p>
+    </div>
+    <div class="stat-band-item">
+      <h3>2–12 yrs</h3>
+      <p>Typical payback period for home upgrades</p>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE CATEGORIES -->
+<section class="section">
+  <h2 class="section-title">Explore Upgrade Categories</h2>
+  <p class="section-sub">Click any category to see full details, cost breakdowns, ROI calculations, and state-by-state incentives.</p>
+  <div class="upgrade-grid" id="upgradeCards">
+    <!-- injected by JS -->
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="background: white; padding: 60px 24px;">
+  <div class="container">
+    <h2 class="section-title text-center">How it works</h2>
+    <p class="section-sub text-center">Finding and applying for energy efficiency incentives doesn't have to be complicated.</p>
+    <div class="how-it-works">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Select your state & situation</h3>
+          <p>Tell us if you're a renter or homeowner and where you live. We'll pull up all applicable programs.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Set your priority</h3>
+          <p>Slide between "most affordable" and "greatest decarbonization impact" to sort results accordingly.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Review your options</h3>
+          <p>See estimated costs after incentives, annual savings, payback period, and CO₂ reduction for each upgrade.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Apply directly</h3>
+          <p>Click through to official state agency and utility websites to apply for rebates and incentives.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEDERAL PROGRAMS OVERVIEW -->
+<section class="section">
+  <h2 class="section-title">Federal Incentives Available Everywhere</h2>
+  <p class="section-sub">These federal programs stack with state and utility rebates — maximizing your total savings.</p>
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:20px;">
+
+    <div class="upgrade-card" style="cursor:default;">
+      <div class="card-icon">🏛️</div>
+      <div class="card-name">Energy Efficient Home Improvement Credit (25C)</div>
+      <div class="card-desc">30% back on qualifying upgrades including insulation, heat pumps, windows, and energy assessments. Up to $3,200/year ($1,200 general + $2,000 heat pump). Scheduled to expire end of 2025 — act now.</div>
+      <div class="card-scores">
+        <span class="score-pill afford">💰 Up to $3,200/yr</span>
+        <span class="score-pill decarb">🏠 Homeowners</span>
+      </div>
+    </div>
+
+    <div class="upgrade-card" style="cursor:default;">
+      <div class="card-icon">☀️</div>
+      <div class="card-name">Residential Clean Energy Credit (25D)</div>
+      <div class="card-desc">30% tax credit (no dollar cap) for rooftop solar panels, battery storage, geothermal heat pumps, and small wind. Available through 2032, then phases down. One of the most valuable tax credits available.</div>
+      <div class="card-scores">
+        <span class="score-pill afford">💰 30% — No Cap</span>
+        <span class="score-pill decarb">🌱 Highest Impact</span>
+      </div>
+    </div>
+
+    <div class="upgrade-card" style="cursor:default;">
+      <div class="card-icon">⚡</div>
+      <div class="card-name">HEEHRA Rebates (Home Electrification)</div>
+      <div class="card-desc">Up to $14,000 in upfront rebates for heat pumps ($8K), heat pump water heaters ($1,750), induction stoves ($840), and more. Available to renters AND homeowners via participating state programs. Income-based eligibility.</div>
+      <div class="card-scores">
+        <span class="score-pill afford">💰 Up to $14,000</span>
+        <span class="score-pill decarb">🏢 Renters Eligible</span>
+      </div>
+    </div>
+
+    <div class="upgrade-card" style="cursor:default;">
+      <div class="card-icon">🔧</div>
+      <div class="card-name">HOMES Rebates (Whole-Home Efficiency)</div>
+      <div class="card-desc">Up to $8,000 for retrofits achieving 35%+ energy reduction; up to $4,000 for 20%+ reduction. Stacks with 25C tax credit. Available via participating states — check if your state's program has launched.</div>
+      <div class="card-scores">
+        <span class="score-pill afford">💰 Up to $8,000</span>
+        <span class="score-pill decarb">🏠 Homeowners</span>
+      </div>
+    </div>
+
+    <div class="upgrade-card" style="cursor:default;">
+      <div class="card-icon">🌡️</div>
+      <div class="card-name">Weatherization Assistance Program (WAP)</div>
+      <div class="card-desc">FREE weatherization services for income-eligible households — insulation, air sealing, HVAC tune-ups. No repayment required. Available to renters AND homeowners through local Community Action Agencies in all 50 states.</div>
+      <div class="card-scores">
+        <span class="score-pill afford">💰 Free (Grant)</span>
+        <span class="score-pill decarb">🏢 Renters Eligible</span>
+      </div>
+    </div>
+
+    <div class="upgrade-card" style="cursor:default;">
+      <div class="card-icon">💡</div>
+      <div class="card-name">LIHEAP (Energy Bill Assistance)</div>
+      <div class="card-desc">Low Income Home Energy Assistance Program — helps income-eligible households pay energy bills and can fund efficiency improvements. Available nationwide. Contact your state energy office or dial 2-1-1 for local assistance.</div>
+      <div class="card-scores">
+        <span class="score-pill afford">💰 Up to $1,000+</span>
+        <span class="score-pill decarb">🏢 Renters Eligible</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- RENTER CALLOUT -->
+<section style="background: linear-gradient(135deg, #1D6FA4, #1E40AF); padding: 60px 24px;">
+  <div class="container text-center">
+    <div style="font-size:2.5rem; margin-bottom:16px;">🏢</div>
+    <h2 style="color:white; font-size:1.6rem; font-weight:800; margin-bottom:12px;">Renting? You still have options.</h2>
+    <p style="color:rgba(255,255,255,0.85); max-width:600px; margin:0 auto 28px; font-size:1rem;">
+      Federal HEEHRA rebates are explicitly available to renters. Community solar lets you get clean electricity credits with no installation. And the Weatherization Assistance Program is free for income-eligible renters nationwide.
+    </p>
+    <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+      <a href="results.html?userType=renter" style="background:white; color:#1E40AF; padding:12px 28px; border-radius:8px; font-weight:700; text-decoration:none;">
+        🔍 Show Renter Programs
+      </a>
+      <a href="upgrade.html?type=appliances" style="background:rgba(255,255,255,0.15); color:white; padding:12px 28px; border-radius:8px; font-weight:700; text-decoration:none; border:2px solid rgba(255,255,255,0.4);">
+        🍳 Best Renter Upgrades
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- BROWSE BY STATE -->
+<section class="section">
+  <h2 class="section-title">Browse by State</h2>
+  <p class="section-sub">Click your state to see all available programs, rebates, and incentives.</p>
+  <div id="stateGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:10px;">
+    <!-- injected by JS -->
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>🌿 Home Energy Guide</h4>
+        <p>A comprehensive resource for navigating energy efficiency upgrades, rebates, and incentives across all 50 states.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="results.html">All Programs</a>
+        <a href="upgrade.html">Upgrade Categories</a>
+        <a href="state.html">State Directory</a>
+        <a href="results.html?userType=renter">Renter Programs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Federal Resources</h4>
+        <a href="https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit" target="_blank">IRS 25C Tax Credit</a>
+        <a href="https://www.irs.gov/credits-deductions/residential-clean-energy-credit" target="_blank">IRS 25D Solar Credit</a>
+        <a href="https://www.energy.gov/scep/home-energy-rebates-programs" target="_blank">DOE HEEHRA Rebates</a>
+        <a href="https://www.energy.gov/wap/weatherization-assistance-program" target="_blank">Weatherization (WAP)</a>
+        <a href="https://www.energystar.gov/about/federal-tax-credits" target="_blank">ENERGY STAR</a>
+      </div>
+      <div class="footer-col">
+        <h4>Databases</h4>
+        <a href="https://dsireusa.org" target="_blank">DSIRE (State Incentives DB)</a>
+        <a href="https://www.rewiringamerica.org/research/ira-guide" target="_blank">Rewiring America IRA Guide</a>
+        <a href="https://homes.rewiringamerica.org" target="_blank">HOMES Rebate Tracker</a>
+        <a href="https://www.energysage.com" target="_blank">EnergySage (Solar Quotes)</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>⚠️ Program details change frequently. Always verify with official state/utility sources before applying.</span>
+      <span>Data sourced from DOE, IRS, DSIRE, and state energy offices. Updated April 2026.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script>
+// Populate state dropdown
+const stateSelect = document.getElementById('stateSelect');
+getAllStates().forEach(s => {
+  const opt = document.createElement('option');
+  opt.value = s.abbr; opt.textContent = s.name;
+  stateSelect.appendChild(opt);
+});
+
+// Populate upgrade cards
+const upgradeCards = document.getElementById('upgradeCards');
+Object.values(UPGRADES).forEach(u => {
+  const card = document.createElement('a');
+  card.href = `upgrade.html?type=${u.id}`;
+  card.className = 'upgrade-card';
+  const payback = getPaybackDescription(u.paybackYearsLow, u.paybackYearsHigh);
+  const netLow = u.avgCostAfterIncentivesLow.toLocaleString();
+  const netHigh = u.avgCostAfterIncentivesHigh.toLocaleString();
+  card.innerHTML = `
+    <div class="card-icon">${u.icon}</div>
+    <div class="card-name">${u.name}</div>
+    <div class="card-desc">${u.shortDesc}</div>
+    <div style="font-size:0.82rem; color:var(--gray-500); margin-bottom:10px;">
+      Net cost after incentives: <strong>$${netLow}–$${netHigh}</strong>
+    </div>
+    <div class="card-scores">
+      <span class="score-pill afford">💰 ${u.affordabilityScore}/10</span>
+      <span class="score-pill decarb">🌱 ${u.decarbScore}/10</span>
+      <span class="score-pill payback">⏱ ${payback} ROI</span>
+    </div>`;
+  upgradeCards.appendChild(card);
+});
+
+// Populate state grid
+const stateGrid = document.getElementById('stateGrid');
+getAllStates().forEach(s => {
+  const strength = s.programStrength;
+  let cls = strength <= 4 ? 'strength-4' : strength <= 6 ? 'strength-6' : strength <= 8 ? 'strength-8' : 'strength-10';
+  const div = document.createElement('a');
+  div.href = `state.html?state=${s.abbr}`;
+  div.style.cssText = 'background:white; border-radius:8px; padding:12px 14px; display:flex; align-items:center; gap:8px; text-decoration:none; color:inherit; box-shadow:0 1px 6px rgba(0,0,0,0.08); transition:all 0.2s; font-size:0.88rem; font-weight:600;';
+  div.innerHTML = `<span class="strength-dot ${cls}"></span>${s.name}`;
+  div.addEventListener('mouseenter', () => div.style.boxShadow = '0 4px 16px rgba(0,0,0,0.15)');
+  div.addEventListener('mouseleave', () => div.style.boxShadow = '0 1px 6px rgba(0,0,0,0.08)');
+  stateGrid.appendChild(div);
+});
+
+// Priority slider
+const slider = document.getElementById('prioritySlider');
+const display = document.getElementById('priorityDisplay');
+function updatePriority() {
+  const val = parseInt(slider.value);
+  if (val < 30) display.textContent = '💰 Prioritizing Affordability';
+  else if (val > 70) display.textContent = '🌱 Prioritizing Decarbonization Impact';
+  else display.textContent = '⚖️ Balanced: Affordability + Impact';
+}
+slider.addEventListener('input', updatePriority);
+
+// Renter toggle
+document.querySelectorAll('input[name=userType]').forEach(el => {
+  el.addEventListener('change', () => {
+    document.getElementById('renter-note').style.display =
+      el.value === 'renter' && el.checked ? 'flex' : 'none';
+  });
+});
+
+// Search
+function doSearch() {
+  const state = document.getElementById('stateSelect').value;
+  const upgrade = document.getElementById('upgradeSelect').value;
+  const userType = document.querySelector('input[name=userType]:checked').value;
+  const priority = document.getElementById('prioritySlider').value;
+  const params = new URLSearchParams();
+  if (state) params.set('state', state);
+  if (upgrade) params.set('upgrade', upgrade);
+  params.set('userType', userType);
+  params.set('priority', priority);
+  window.location.href = `results.html?${params.toString()}`;
+}
+</script>
+</body>
+</html>

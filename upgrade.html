@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Upgrade Details — Home Energy Guide</title>
+<link rel="stylesheet" href="css/styles.css"/>
+<style>
+  .upgrade-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    max-width: 1100px; margin: 0 auto; padding: 48px 24px;
+  }
+  .upgrade-nav-card {
+    background: white; border-radius: 12px; padding: 24px;
+    box-shadow: var(--shadow); text-decoration: none; color: inherit;
+    display: block; transition: all 0.2s; border: 2px solid transparent;
+  }
+  .upgrade-nav-card:hover {
+    border-color: var(--green-500); box-shadow: var(--shadow-md);
+    transform: translateY(-2px); text-decoration: none; color: inherit;
+  }
+  .roi-calculator {
+    background: white; border-radius: var(--radius); padding: 28px;
+    box-shadow: var(--shadow); margin-bottom: 28px;
+  }
+  .calc-inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .calc-input { display: flex; flex-direction: column; gap: 6px; }
+  .calc-input label { font-size: 0.85rem; font-weight: 600; color: var(--gray-700); }
+  .calc-input input, .calc-input select {
+    padding: 10px 12px; border: 2px solid var(--gray-300);
+    border-radius: var(--radius-sm); font-family: var(--font); font-size: 0.9rem;
+    background: white;
+  }
+  .calc-input input:focus, .calc-input select:focus { outline: none; border-color: var(--green-500); }
+  .calc-btn {
+    background: var(--green-800); color: white;
+    border: none; padding: 12px 28px; border-radius: var(--radius-sm);
+    font-family: var(--font); font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  }
+  .calc-result {
+    background: var(--green-50); border: 2px solid var(--green-300);
+    border-radius: var(--radius-sm); padding: 20px; margin-top: 20px;
+    display: none;
+  }
+  .calc-result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+  .calc-result-item { text-align: center; }
+  .calc-result-value { font-size: 1.4rem; font-weight: 800; color: var(--green-800); }
+  .calc-result-label { font-size: 0.78rem; color: var(--gray-500); margin-top: 3px; }
+  .federal-card {
+    background: white; border: 2px solid var(--blue-100);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+  }
+  .state-comparison-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .state-comparison-table th {
+    background: var(--green-900); color: white; padding: 10px 14px;
+    text-align: left; font-weight: 600;
+  }
+  .state-comparison-table td { padding: 10px 14px; border-bottom: 1px solid var(--gray-100); }
+  .state-comparison-table tr:nth-child(even) td { background: var(--gray-100); }
+  .state-comparison-table tr:hover td { background: var(--green-50); }
+  .top-programs-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--green-100); color: var(--green-900);
+    padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><span>🌿</span> Home Energy Guide</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="results.html">All Programs</a>
+    <a href="upgrade.html" class="active">Upgrades</a>
+    <a href="state.html">By State</a>
+  </div>
+</nav>
+
+<!-- Single upgrade view -->
+<div id="singleUpgradeView">
+  <div class="upgrade-hero">
+    <div class="upgrade-icon" id="upgradeIcon">🏠</div>
+    <h1 id="upgradeName">—</h1>
+    <p id="upgradeDesc">—</p>
+  </div>
+
+  <div style="max-width:1000px; margin:0 auto; padding:40px 24px;">
+
+    <a href="upgrade.html" class="back-link">← All Upgrade Types</a>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- Scores -->
+    <div style="background:white; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); margin-bottom:28px;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:16px; color:var(--green-900);">How does this upgrade compare?</h3>
+      <div class="score-meter" id="scoreMeter"></div>
+    </div>
+
+    <!-- RENTER NOTE -->
+    <div id="renterNote" style="display:none; margin-bottom:28px;"></div>
+
+    <!-- ROI CALCULATOR -->
+    <div class="roi-calculator">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:8px; color:var(--green-900);">💰 ROI & Payback Calculator</h3>
+      <p style="font-size:0.85rem; color:var(--gray-500); margin-bottom:20px;">Estimate your personalized payback period and savings based on your situation.</p>
+      <div class="calc-inputs" id="calcInputs"></div>
+      <button class="calc-btn" onclick="calculateROI()">Calculate My Payback Period</button>
+      <div class="calc-result" id="calcResult">
+        <div class="calc-result-grid" id="calcResultGrid"></div>
+        <p style="font-size:0.8rem; color:var(--gray-500); margin-top:14px; text-align:center;">Estimates are illustrative. Actual savings depend on your home's specific conditions, local energy prices, and installer costs.</p>
+      </div>
+    </div>
+
+    <!-- FEDERAL INCENTIVES -->
+    <h3 style="font-size:1rem; font-weight:700; color:var(--blue-600); margin-bottom:16px;">🏛️ Federal Incentives for This Upgrade</h3>
+    <div id="federalIncentives"></div>
+
+    <!-- LONG DESCRIPTION -->
+    <div style="background:var(--green-50); border-radius:var(--radius); padding:24px; margin-bottom:28px;">
+      <h3 style="font-size:1rem; font-weight:700; color:var(--green-900); margin-bottom:12px;">📖 Everything you need to know</h3>
+      <p id="upgradeLongDesc" style="font-size:0.9rem; color:var(--gray-700); line-height:1.7;"></p>
+    </div>
+
+    <!-- STATE COMPARISON -->
+    <h3 style="font-size:1rem; font-weight:700; color:var(--green-900); margin-bottom:8px;">🗺️ State-by-State Programs</h3>
+    <p style="font-size:0.85rem; color:var(--gray-500); margin-bottom:16px;">States with the strongest programs for this upgrade type, ranked by maximum rebate available.</p>
+    <div class="table-wrap">
+      <table class="state-comparison-table" id="stateTable">
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Top Program</th>
+            <th>Max Incentive</th>
+            <th>Type</th>
+            <th>Renter OK?</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="stateTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="notice" style="margin-top:24px;">
+      ⚠️ <span>All programs and amounts are subject to change. Always verify current details at the official program website. Stack federal + state + utility rebates whenever possible for maximum savings.</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- Upgrade directory (shown when no ?type) -->
+<div id="allUpgradesView" style="display:none;">
+  <div style="background:linear-gradient(135deg, var(--green-900), var(--green-700)); color:white; padding:56px 24px 48px; text-align:center;">
+    <div style="font-size:2.5rem; margin-bottom:12px;">⚡</div>
+    <h1 style="font-size:2rem; font-weight:800; margin-bottom:10px;">Home Energy Upgrades</h1>
+    <p style="opacity:0.85; max-width:560px; margin:0 auto;">Compare every upgrade type by affordability, decarbonization impact, payback period, and available incentives.</p>
+  </div>
+
+  <div class="upgrade-nav-grid" id="upgradeNavGrid"></div>
+
+  <div style="background:var(--green-50); padding:48px 24px;">
+    <div class="container">
+      <h2 class="section-title text-center">Comparing All Upgrades</h2>
+      <p class="section-sub text-center">A side-by-side view of all upgrade types across key metrics.</p>
+      <div class="table-wrap">
+        <table class="state-comparison-table" id="comparisonTable">
+          <thead>
+            <tr>
+              <th>Upgrade</th>
+              <th>Avg Cost (Before)</th>
+              <th>Net Cost (After Incentives)</th>
+              <th>Annual Savings</th>
+              <th>Payback Period</th>
+              <th>CO₂ Reduction/yr</th>
+              <th>Affordability</th>
+              <th>Impact</th>
+              <th>Renter Eligible</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>🌿 Home Energy Guide</h4>
+        <p>Helping you navigate energy upgrades with clear cost, savings, and impact information.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="https://www.energystar.gov" target="_blank">ENERGY STAR</a>
+        <a href="https://www.energy.gov/eere/buildings/home-energy-saver" target="_blank">DOE Home Energy Saver</a>
+        <a href="https://www.rewiringamerica.org" target="_blank">Rewiring America</a>
+        <a href="https://www.energysage.com" target="_blank">EnergySage (Solar)</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>⚠️ Estimates are illustrative. Consult a certified energy auditor for personalized recommendations.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const typeParam = params.get('type');
+
+if (typeParam && UPGRADES[typeParam]) {
+  document.getElementById('singleUpgradeView').style.display = 'block';
+  document.getElementById('allUpgradesView').style.display = 'none';
+  renderUpgrade(typeParam);
+} else {
+  document.getElementById('singleUpgradeView').style.display = 'none';
+  document.getElementById('allUpgradesView').style.display = 'block';
+  renderUpgradeDirectory();
+}
+
+function renderUpgrade(type) {
+  const u = UPGRADES[type];
+  document.title = `${u.name} — Home Energy Guide`;
+  document.getElementById('upgradeIcon').textContent = u.icon;
+  document.getElementById('upgradeName').textContent = u.name;
+  document.getElementById('upgradeDesc').textContent = u.shortDesc;
+  document.getElementById('upgradeLongDesc').textContent = u.longDesc;
+
+  // Stats
+  const statsRow = document.getElementById('statsRow');
+  const paybackDesc = getPaybackDescription(u.paybackYearsLow, u.paybackYearsHigh);
+  const statsData = [
+    { value: `$${u.avgCostLow.toLocaleString()}–$${u.avgCostHigh.toLocaleString()}`, label: 'Typical Cost (Before Incentives)' },
+    { value: `$${u.avgCostAfterIncentivesLow.toLocaleString()}–$${u.avgCostAfterIncentivesHigh.toLocaleString()}`, label: 'Estimated Net Cost (After Incentives)' },
+    { value: `$${u.annualSavingsLow.toLocaleString()}–$${u.annualSavingsHigh.toLocaleString()}/yr`, label: 'Annual Energy Savings' },
+    { value: `${u.paybackYearsLow}–${u.paybackYearsHigh} yrs`, label: `Payback Period — ${paybackDesc}` },
+    { value: `~${(u.co2ReductionLbsPerYear / 2000).toFixed(1)} tons/yr`, label: 'CO₂ Reduction (avg household)' },
+  ];
+  statsRow.innerHTML = statsData.map(s => `
+    <div class="stat-box">
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`).join('');
+
+  // Score meters
+  const scoreMeter = document.getElementById('scoreMeter');
+  scoreMeter.innerHTML = `
+    <div class="meter-row">
+      <div class="meter-label">💰 Affordability</div>
+      <div class="meter-track"><div class="meter-fill afford" style="width:${u.affordabilityScore*10}%"></div></div>
+      <div class="meter-num">${u.affordabilityScore}/10</div>
+    </div>
+    <div class="meter-row">
+      <div class="meter-label">🌱 Decarb Impact</div>
+      <div class="meter-track"><div class="meter-fill decarb" style="width:${u.decarbScore*10}%"></div></div>
+      <div class="meter-num">${u.decarbScore}/10</div>
+    </div>`;
+
+  // Renter note
+  const renterDiv = document.getElementById('renterNote');
+  const renterClass = (u.renterEligible === 'yes' || u.renterEligible === 'community-solar') ? 'notice green' : 'notice blue';
+  renterDiv.style.display = 'flex';
+  renterDiv.className = renterClass;
+  renterDiv.innerHTML = `🏢 <span><strong>Renters:</strong> ${u.renterNote}</span>`;
+
+  // Calculator inputs
+  const calcInputs = document.getElementById('calcInputs');
+  calcInputs.innerHTML = `
+    <div class="calc-input">
+      <label>Your state</label>
+      <select id="calcState">
+        <option value="">Select state...</option>
+        ${getAllStates().map(s => `<option value="${s.abbr}">${s.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="calc-input">
+      <label>Current energy cost ($/month)</label>
+      <input type="number" id="calcEnergy" value="150" min="20" max="1000"/>
+    </div>
+    <div class="calc-input">
+      <label>Estimated upgrade cost ($)</label>
+      <input type="number" id="calcCost" value="${Math.round((u.avgCostLow + u.avgCostHigh) / 2)}" min="100"/>
+    </div>
+    <div class="calc-input">
+      <label>Expected incentives ($)</label>
+      <input type="number" id="calcIncentives" value="${Math.round((u.avgCostLow + u.avgCostHigh) / 2) - Math.round((u.avgCostAfterIncentivesLow + u.avgCostAfterIncentivesHigh) / 2)}" min="0"/>
+    </div>`;
+
+  // Federal incentives
+  const fiContainer = document.getElementById('federalIncentives');
+  fiContainer.innerHTML = '';
+  u.federalIncentives.forEach(fi => {
+    const amt = fi.maxAmount ? `Up to $${fi.maxAmount.toLocaleString()}` : `${fi.pct}% of your total cost`;
+    const renterBadge = fi.renterEligible ? '<span class="renter-badge" style="margin-left:8px;">🏢 Renter Eligible</span>' : '';
+    const expiryNote = fi.expiresYear ? `<div class="notice" style="margin-top:10px; margin-bottom:0; padding:8px 12px;">⚠️ Verify status — scheduled to expire end of ${fi.expiresYear}</div>` : '';
+    const div = document.createElement('div');
+    div.className = 'federal-card';
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-weight:700; color:var(--green-900); margin-bottom:4px;">${fi.name} ${renterBadge}</div>
+          <div style="font-size:1.2rem; font-weight:800; color:var(--green-800);">${amt}</div>
+          <div style="font-size:0.85rem; color:var(--gray-500); margin-top:6px;">${fi.details}</div>
+        </div>
+        <a href="${fi.url}" target="_blank" class="pc-link" style="white-space:nowrap;">Official Source →</a>
+      </div>
+      ${expiryNote}`;
+    fiContainer.appendChild(div);
+  });
+
+  // State table
+  const tbody = document.getElementById('stateTableBody');
+  const allPrograms = [];
+  Object.values(STATES).forEach(state => {
+    state.programs.forEach(p => {
+      if (p.upgradeTypes.includes(type)) {
+        allPrograms.push({ ...p, stateName: state.name, stateAbbr: state.abbr });
+      }
+    });
+  });
+  allPrograms.sort((a, b) => (b.maxAmount || 0) - (a.maxAmount || 0));
+
+  tbody.innerHTML = '';
+  allPrograms.slice(0, 60).forEach(p => {
+    const typeLabel = PROGRAM_TYPE_LABELS[p.type] || p.type;
+    let badgeClass = 'badge-state';
+    if (p.type === 'utility-rebate') badgeClass = 'badge-utility';
+    if (p.type === 'grant') badgeClass = 'badge-grant';
+    if (p.type === 'state-loan') badgeClass = 'badge-loan';
+    const amt = p.maxAmount ? `$${p.maxAmount.toLocaleString()}` : 'Varies';
+    const renterIcon = p.renterEligible ? '✅' : '—';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><a href="state.html?state=${p.stateAbbr}" style="color:var(--green-700); font-weight:600;">${p.stateName}</a></td>
+      <td>${p.name}</td>
+      <td><strong style="color:var(--green-800);">${amt}</strong></td>
+      <td><span class="pc-type-badge ${badgeClass}" style="font-size:0.72rem;">${typeLabel}</span></td>
+      <td style="text-align:center;">${renterIcon}</td>
+      <td><a href="${p.url}" target="_blank" style="color:var(--green-700); font-size:0.8rem; font-weight:600;">Apply →</a></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+window.calculateROI = function() {
+  const type = params.get('type');
+  const u = UPGRADES[type];
+  const cost = parseFloat(document.getElementById('calcCost').value) || 0;
+  const incentives = parseFloat(document.getElementById('calcIncentives').value) || 0;
+  const energyMonthly = parseFloat(document.getElementById('calcEnergy').value) || 150;
+  const netCost = Math.max(0, cost - incentives);
+  const annualSavingsEstimate = (u.annualSavingsLow + u.annualSavingsHigh) / 2;
+  const savingsPct = (annualSavingsEstimate / (energyMonthly * 12)) * 100;
+  const actualSavings = (savingsPct / 100) * energyMonthly * 12;
+  const paybackYears = netCost > 0 ? (netCost / actualSavings).toFixed(1) : '0';
+  const tenYearSavings = (actualSavings * 10 - netCost).toFixed(0);
+  const twentyYearSavings = (actualSavings * 20 - netCost).toFixed(0);
+  const co2Tons = (u.co2ReductionLbsPerYear / 2000).toFixed(1);
+
+  const result = document.getElementById('calcResult');
+  const grid = document.getElementById('calcResultGrid');
+  result.style.display = 'block';
+  grid.innerHTML = `
+    <div class="calc-result-item">
+      <div class="calc-result-value">$${netCost.toLocaleString()}</div>
+      <div class="calc-result-label">Net cost after incentives</div>
+    </div>
+    <div class="calc-result-item">
+      <div class="calc-result-value">$${Math.round(actualSavings).toLocaleString()}/yr</div>
+      <div class="calc-result-label">Estimated annual savings</div>
+    </div>
+    <div class="calc-result-item">
+      <div class="calc-result-value">${paybackYears} yrs</div>
+      <div class="calc-result-label">Payback period</div>
+    </div>
+    <div class="calc-result-item">
+      <div class="calc-result-value">$${parseInt(tenYearSavings).toLocaleString()}</div>
+      <div class="calc-result-label">10-year net savings</div>
+    </div>
+    <div class="calc-result-item">
+      <div class="calc-result-value">$${parseInt(twentyYearSavings).toLocaleString()}</div>
+      <div class="calc-result-label">20-year net savings</div>
+    </div>
+    <div class="calc-result-item">
+      <div class="calc-result-value">${co2Tons} tons/yr</div>
+      <div class="calc-result-label">CO₂ avoided annually</div>
+    </div>`;
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+function renderUpgradeDirectory() {
+  const grid = document.getElementById('upgradeNavGrid');
+  grid.innerHTML = '';
+  Object.values(UPGRADES).forEach(u => {
+    const payback = getPaybackDescription(u.paybackYearsLow, u.paybackYearsHigh);
+    const card = document.createElement('a');
+    card.href = `upgrade.html?type=${u.id}`;
+    card.className = 'upgrade-nav-card';
+    card.innerHTML = `
+      <div style="font-size:2rem; margin-bottom:10px;">${u.icon}</div>
+      <div style="font-weight:700; font-size:1rem; color:var(--green-900); margin-bottom:6px;">${u.name}</div>
+      <div style="font-size:0.83rem; color:var(--gray-500); margin-bottom:14px; line-height:1.5;">${u.shortDesc}</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="score-pill afford">💰 ${u.affordabilityScore}/10</span>
+        <span class="score-pill decarb">🌱 ${u.decarbScore}/10</span>
+        <span class="score-pill payback">⏱ ${payback}</span>
+      </div>
+      <div style="font-size:0.8rem; color:var(--gray-500); margin-top:10px;">
+        Net cost: <strong style="color:var(--green-800);">$${u.avgCostAfterIncentivesLow.toLocaleString()}–$${u.avgCostAfterIncentivesHigh.toLocaleString()}</strong>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Comparison table
+  const tbody = document.getElementById('comparisonBody');
+  Object.values(UPGRADES).forEach(u => {
+    const payback = `${u.paybackYearsLow}–${u.paybackYearsHigh} yrs`;
+    const renterMap = { yes: '✅ Yes', limited: '⚠️ Limited', rare: '❌ Rare', 'community-solar': '☀️ Community Solar' };
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><a href="upgrade.html?type=${u.id}" style="color:var(--green-700); font-weight:600;">${u.icon} ${u.name}</a></td>
+      <td>$${u.avgCostLow.toLocaleString()}–$${u.avgCostHigh.toLocaleString()}</td>
+      <td><strong style="color:var(--green-800);">$${u.avgCostAfterIncentivesLow.toLocaleString()}–$${u.avgCostAfterIncentivesHigh.toLocaleString()}</strong></td>
+      <td>$${u.annualSavingsLow.toLocaleString()}–$${u.annualSavingsHigh.toLocaleString()}/yr</td>
+      <td>${payback}</td>
+      <td>${(u.co2ReductionLbsPerYear/2000).toFixed(1)} tons/yr</td>
+      <td><div style="display:flex; align-items:center; gap:6px;"><div style="width:${u.affordabilityScore*10}%; height:8px; background:var(--yellow-400); border-radius:4px;"></div> ${u.affordabilityScore}/10</div></td>
+      <td><div style="display:flex; align-items:center; gap:6px;"><div style="width:${u.decarbScore*10}%; height:8px; background:var(--green-500); border-radius:4px;"></div> ${u.decarbScore}/10</div></td>
+      <td>${renterMap[u.renterEligible] || u.renterEligible}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>
